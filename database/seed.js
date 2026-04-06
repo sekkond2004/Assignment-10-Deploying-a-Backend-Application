@@ -3,13 +3,18 @@ const { db, User, Task } = require('./setup');
 
 async function seedDatabase() {
     try {
-        // Force sync to reset database
+
+        console.log("Resetting database...");
+
+        // Reset tables
         await db.sync({ force: true });
-        console.log('Database reset successfully.');
+
+        console.log("Database reset complete.");
+
+        // Create hashed password
+        const hashedPassword = await bcrypt.hash('password123', 10);
 
         // Create sample users
-        const hashedPassword = await bcrypt.hash('password123', 10);
-        
         const users = await User.bulkCreate([
             {
                 name: 'John Doe',
@@ -28,8 +33,11 @@ async function seedDatabase() {
             }
         ]);
 
+        console.log("Users created.");
+
         // Create sample tasks
-        await Task.bulkCreate([
+        const tasks = await Task.bulkCreate([
+
             // John's tasks
             {
                 title: 'Complete project documentation',
@@ -52,7 +60,7 @@ async function seedDatabase() {
                 completed: false,
                 userId: users[0].id
             },
-            
+
             // Jane's tasks
             {
                 title: 'Design new user interface',
@@ -75,7 +83,7 @@ async function seedDatabase() {
                 completed: true,
                 userId: users[1].id
             },
-            
+
             // Mike's tasks
             {
                 title: 'Database optimization',
@@ -105,19 +113,27 @@ async function seedDatabase() {
                 completed: false,
                 userId: users[2].id
             }
+
         ]);
 
-        console.log('Database seeded successfully!');
-        console.log('Sample users created:');
-        console.log('- john@example.com / password123');
-        console.log('- jane@example.com / password123');
-        console.log('- mike@example.com / password123');
-        console.log('Total tasks created:', await Task.count());
-        
+        console.log("Tasks created:", tasks.length);
+
+        console.log("\nSample login credentials:");
+        console.log("john@example.com / password123");
+        console.log("jane@example.com / password123");
+        console.log("mike@example.com / password123");
+
+        console.log("\nDatabase seeded successfully!");
+
     } catch (error) {
-        console.error('Error seeding database:', error);
+
+        console.error("Seeding error:", error);
+
     } finally {
+
         await db.close();
+        console.log("Database connection closed.");
+
     }
 }
 

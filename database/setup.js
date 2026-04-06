@@ -1,14 +1,24 @@
 const { Sequelize, DataTypes } = require('sequelize');
+const fs = require('fs');
 require('dotenv').config();
+
+// Ensure database directory exists
+if (!fs.existsSync('./database')) {
+    fs.mkdirSync('./database');
+}
+
+// Database name fallback
+const dbName = process.env.DB_NAME || 'tasks.db';
 
 // Initialize database connection
 const db = new Sequelize({
     dialect: 'sqlite',
-    storage: `database/${process.env.DB_NAME}` || 'tasks.db',
+    storage: `database/${dbName}`,
     logging: false
 });
 
-// User Model
+
+// USER MODEL
 const User = db.define('User', {
     id: {
         type: DataTypes.INTEGER,
@@ -30,7 +40,8 @@ const User = db.define('User', {
     }
 });
 
-// Task Model
+
+// TASK MODEL
 const Task = db.define('Task', {
     id: {
         type: DataTypes.INTEGER,
@@ -55,25 +66,27 @@ const Task = db.define('Task', {
     }
 });
 
-// Define Relationships
+
+// RELATIONSHIPS
 User.hasMany(Task, { foreignKey: 'userId' });
 Task.belongsTo(User, { foreignKey: 'userId' });
 
-// Initialize database
+
+// INITIALIZE DATABASE
 async function initializeDatabase() {
     try {
         await db.authenticate();
-        console.log('Database connection established successfully.');
-        
+        console.log('Database connected.');
+
         await db.sync({ force: false });
-        console.log('Database synchronized successfully.');
-        
+        console.log('Database synced.');
     } catch (error) {
-        console.error('Unable to connect to database:', error);
+        console.error('Database connection error:', error);
     }
 }
 
 initializeDatabase();
+
 
 module.exports = {
     db,
